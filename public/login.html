@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="/images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Sora:wght@600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,800;1,9..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=5">
+<title>Log in: Flicker</title>
+</head>
+<body>
+<div id="site-header"></div>
+<main id="app" class="wrap">
+  <section class="auth">
+    <h1>Log in</h1>
+    <div id="msg"></div>
+    <form action="/login" method="POST">
+      <input type="hidden" name="next" id="next">
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" required autocomplete="username">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required autocomplete="current-password">
+      <button type="submit">Log in</button>
+    </form>
+    <p class="alt">Need an account? <a href="/register.html" id="reg">Register</a></p>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="/site.js"></script>
+<script>
+
+const p = new URLSearchParams(location.search);
+const next = p.get('next') || '';
+const ERRORS = {
+  bad: 'The username or password is not correct. Check both and try again.',
+  server: 'Something went wrong on our end. Try again in a moment.'
+};
+document.getElementById('next').value = next;
+const msg = document.getElementById('msg');
+if (ERRORS[p.get('error')]) msg.innerHTML = '<p class="alert error" role="alert">' + MG.esc(ERRORS[p.get('error')]) + '</p>';
+else if (next) msg.innerHTML = '<p class="alert info">Log in to continue.</p>';
+MG.ready.then(() => {
+  if (MG.state.me) msg.innerHTML = '<p class="alert info">You are already logged in as ' + MG.esc(MG.state.me) + '. <a href="/profile.html">View your profile</a>.</p>';
+});
+</script>
+</body>
+</html>

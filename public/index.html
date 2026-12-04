@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="/images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Sora:wght@600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,800;1,9..144,700&family=Source+Serif+4:opsz,wght@8..60,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=5">
+<title>Flicker: where to start</title>
+</head>
+<body>
+<div id="site-header"></div>
+<main id="app"><div class="wrap"><p class="mute">Loading the guide...</p></div></main>
+<div id="site-footer"></div>
+<script src="/site.js"></script>
+<script>
+const { $, esc, api, cover, score, plural, tile } = MG;
+MG.ready.then(async () => {
+  const [d, all] = await Promise.all([api('/api/home'), api('/api/series')]);
+  if (d.error) { $('#app').innerHTML = '<div class="wrap"><p class="err">' + esc(d.error) + ' Refresh the page to try again.</p></div>'; return; }
+  const series = Array.isArray(all) ? all : [];
+  const s = d.stats;
+  const me = MG.state.me;
+
+  const section = (title, link, body) => body ? `
+    <h2>${title}</h2>${body}${link ? `<p style="margin-top:1rem">${link}</p>` : ''}` : '';
+
+  const spot = d.spotlight;
+
+  $('#app').innerHTML = `
+    <section class="hero-wide">
+      <div class="hero-bg"><img src="/images/hero.jpg" alt="" fetchpriority="high"></div>
+      <div class="hero-copy">
+        <h1>Find where to start.<br>See what you can <em>skip</em>.<br>Watch it in the right order.</h1>
+        <p class="hero-sub">Movies, shows and books, with a clear path through every series.</p>
+        ${me ? '<a class="btn big" href="/browse.html">Browse the guide</a>'
+             : '<a class="btn big" href="/register.html">Get started, it\'s free</a>'}
+        <p class="hero-note">${s.titles} titles in ${s.series} series, with ${s.reviews} reviews from ${s.members} members.</p>
+      </div>
+    </section>
+
+    <div class="wrap home-body">
+      <section class="flow" id="flow" hidden>
+        <p class="eyebrow">Viewing order</p>
+        <h2 id="flow-title"></h2>
+        <p class="mute flow-sub" id="flow-sub"></p>
+        <div class="tabs" id="flow-series" role="group" aria-label="Choose a series"></div>
+        <div class="tabs" id="flow-orders" role="group" aria-label="Choose an order"></div>
+        <ol class="flow-track" id="flow-track"></ol>
+        <p class="flow-key"><span><i class="k go"></i>Watch in this order</span><span><i class="k opt"></i>Optional, safe to skip</span></p>
+        <p id="flow-link"></p>
+      </section>
+
+      ${series.length ? `<h2>All series</h2><div class="tiles six">${series.slice(0, 6).map(x => `
+        <a class="tile series" href="/series.html?id=${x.series_id}">
+          <span class="tile-art">${cover(x.series_name, 'series', '', MG.seriesImg(x.series_id))}<span>${score(x.avg_rating)}</span></span>
+          <span class="tile-title">${esc(x.series_name)}</span>
+          <span class="mute">${plural(x.title_count, 'title')}</span>
+        </a>`).join('')}</div>
+        <p style="margin-top:1rem"><a href="/series.html">See all series</a></p>` : ''}
+
+      <div class="features">
+        <div><h3>Pick a viewing order</h3><p>Release order, story order or a shortcut. Every series lays out its options and marks what is optional.</p><a href="/series.html">Explore series</a></div>
+        <div><h3>Rate and review</h3><p>Give titles a score from 1 to 10 and say what you thought. Your reviews are collected on your profile.</p><a href="${me ? '/profile.html' : '/register.html'}">${me ? 'Open your profile' : 'Create an account'}</a></div>
+        <div><h3>Browse by type or genre</h3><p>Search the whole guide, then narrow it down by movie, show, book or genre.</p><a href="/browse.html">Browse titles</a></div>
+      </div>
+
+
+      ${section('Top rated', '<a href="/browse.html?sort=rating">Browse all by rating</a>',
+        d.topRated.length ? '<div class="tiles">' + d.topRated.map(tile).join('') + '</div>' : '')}
+
+      ${section('Newest releases', '<a href="/browse.html?sort=newest">Browse all by release date</a>',
+        d.newest.length ? '<div class="tiles">' + d.newest.map(tile).join('') + '</div>' : '')}
+
+      ${section('Browse by genre', '',
+        d.genres.length ? '<ul class="chips">' + d.genres.map(g =>
+          `<li><a class="chip" href="/browse.html?genre=${encodeURIComponent(g.genre_name)}">${esc(g.genre_name)}<span class="n">${g.n}</span></a></li>`).join('') + '</ul>' : '')}
+
+      ${section('Fresh reviews', '',
+        d.recentReviews.length ? d.recentReviews.map(r => `
+          <a class="row t-${esc(r.media_type)}" href="/media.html?id=${r.media_id}">
+            ${score(r.rating)}
+            <span class="body"><b>${esc(r.title)}</b><br>
+              <span class="mute">${esc(r.username)}, ${esc(r.review_date)}</span>
+              ${r.review_text ? '<br>' + esc(r.review_text.length > 140 ? r.review_text.slice(0, 140) + '...' : r.review_text) : ''}</span>
+            <span></span>
+          </a>`).join('') : '')}
+    </div>`;
+
+  /* ---------- Viewing-order strip ---------- */
+  const flow = $('#flow');
+  const seriesCache = {};
+  let cur = { id: null, order: 0 };
+  const startId = (spot && spot.series_id) || (series[0] && series[0].series_id);
+
+  const stepHtml = (e, i, n) => {
+    const skip = !!e.skip;
+    return `<li class="${skip ? 'skip' : ''}">
+      <div class="step"><span class="num">${esc(e.position ?? i + 1)}</span>${i < n - 1 ? '<span class="rail"></span>' : ''}</div>
+      <a class="flow-card" href="/media.html?id=${e.media_id}" ${e.note ? `title="${esc(e.note)}"` : ''}>
+        <span class="tile-art">${cover(e.title, e.media_type || 'movie', '', MG.mediaImg(e.media_id))}</span>
+        <span class="tile-title">${esc(e.title)}</span>
+        ${i === 0 && !skip ? '<span class="start-tag">Start here</span>' : ''}
+        ${skip ? `<span class="opt-tag">Optional${e.note ? '<small>' + esc(e.note) + '</small>' : ''}</span>` : ''}
+      </a></li>`;
+  };
+
+  function drawFlow() {
+    const s = seriesCache[cur.id];
+    if (!s || !s.orders || !s.orders.length) { flow.hidden = true; return; }
+    const o = s.orders[cur.order] || s.orders[0];
+    flow.hidden = false;
+    $('#flow-title').innerHTML = 'Watch ' + esc(s.series_name) + ' in order';
+    $('#flow-sub').textContent = o.description || o.order_name || '';
+    $('#flow-series').innerHTML = series.slice(0, 8).map(x =>
+      `<button type="button" data-s="${x.series_id}" aria-pressed="${x.series_id == cur.id}">${esc(x.series_name)}</button>`).join('');
+    $('#flow-orders').innerHTML = s.orders.length > 1 ? s.orders.map((x, i) =>
+      `<button type="button" data-o="${i}" aria-pressed="${i === cur.order}">${esc(x.order_name)}</button>`).join('') : '';
+    const n = o.entries.length;
+    $('#flow-track').innerHTML = o.entries.map((e, i) => stepHtml(e, i, n)).join('');
+    $('#flow-track').scrollLeft = 0;
+    $('#flow-link').innerHTML = `<a href="/series.html?id=${s.series_id}">See every order for ${esc(s.series_name)}</a>`;
+  }
+
+  async function showSeries(id, order = 0) {
+    if (!seriesCache[id]) {
+      const r = await api('/api/series/' + id);
+      if (r.error) return;
+      seriesCache[id] = r;
+    }
+    cur = { id, order };
+    drawFlow();
+  }
+
+  flow.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.s) showSeries(b.dataset.s);
+    else if (b.dataset.o) { cur.order = +b.dataset.o; drawFlow(); }
+  });
+  if (startId) showSeries(startId);
+});
+</script>
+</body>
+</html>

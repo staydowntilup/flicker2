@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="/images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Sora:wght@600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,800;1,9..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=5">
+<title>Browse: Flicker</title>
+</head>
+<body>
+<div id="site-header"></div>
+<main id="app" class="wrap"><p class="mute">Loading titles...</p></main>
+<div id="site-footer"></div>
+<script src="/site.js"></script>
+<script>
+
+const { $, esc, api, tile, plural } = MG;
+const TYPES = ['movie', 'show', 'book'], SORTS = ['title', 'rating', 'newest'];
+const p = new URLSearchParams(location.search);
+const f = {
+  q: p.get('q') || '',
+  type: TYPES.includes(p.get('type')) ? p.get('type') : '',
+  genre: p.get('genre') || '',
+  sort: SORTS.includes(p.get('sort')) ? p.get('sort') : 'title'
+};
+let genres = [], seq = 0, timer;
+
+const opt = (v, t, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(t)}</option>`;
+
+async function init() {
+  const g = await api('/api/genres');
+  genres = Array.isArray(g) ? g : [];
+  if (f.genre && !genres.includes(f.genre)) genres.push(f.genre);
+  $('#app').innerHTML = `
+    <h1>Browse the guide</h1>
+    <p class="lede">Search by title, or narrow things down by type and genre.</p>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Search by title" aria-label="Search by title" value="${esc(f.q)}">
+      <select id="type" aria-label="Type">${opt('', 'All types', f.type)}${opt('movie', 'Movies', f.type)}${opt('show', 'Shows', f.type)}${opt('book', 'Books', f.type)}</select>
+      <select id="genre" aria-label="Genre">${opt('', 'All genres', f.genre)}${genres.map(x => opt(x, x, f.genre)).join('')}</select>
+      <select id="sort" aria-label="Sort by">${opt('title', 'Title A to Z', f.sort)}${opt('rating', 'Highest rated', f.sort)}${opt('newest', 'Newest first', f.sort)}</select>
+    </div>
+    <div class="count"><span class="mute" id="count" aria-live="polite"></span><button type="button" class="quiet" id="clear" hidden>Clear filters</button></div>
+    <div id="results"></div>`;
+  for (const k of ['q', 'type', 'genre', 'sort']) {
+    $('#' + k).oninput = e => {
+      f[k] = e.target.value;
+      clearTimeout(timer);
+      timer = setTimeout(load, k === 'q' ? 250 : 0);
+    };
+  }
+  $('#clear').onclick = () => {
+    Object.assign(f, { q: '', type: '', genre: '', sort: 'title' });
+    for (const k of Object.keys(f)) $('#' + k).value = f[k];
+    load();
+  };
+  load();
+}
+
+async function load() {
+  const mine = ++seq;
+  const qs = new URLSearchParams(f);
+  const keep = new URLSearchParams();
+  for (const [k, v] of qs) if (v && !(k === 'sort' && v === 'title')) keep.set(k, v);
+  history.replaceState(null, '', location.pathname + (keep.toString() ? '?' + keep : ''));
+  $('#clear').hidden = !(f.q || f.type || f.genre || f.sort !== 'title');
+
+  const rows = await api('/api/media?' + qs);
+  if (mine !== seq) return;
+  if (!Array.isArray(rows)) { $('#results').innerHTML = `<p class="err">${esc(rows.error || 'Something went wrong.')} Try again.</p>`; return; }
+  $('#count').textContent = plural(rows.length, 'title') + ' found';
+  $('#results').innerHTML = rows.length
+    ? `<div class="tiles">${rows.map(tile).join('')}</div>`
+    : '<div class="empty"><p>No titles match your search.</p><p class="mute">Try a different word, or clear a filter.</p></div>';
+}
+
+init();
+</script>
+</body>
+</html>

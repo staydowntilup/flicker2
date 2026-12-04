@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="/images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Sora:wght@600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,800;1,9..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=5">
+<title>Title: Flicker</title>
+</head>
+<body>
+<div id="site-header"></div>
+<main id="app" class="wrap"><p class="mute">Loading...</p></main>
+<div id="site-footer"></div>
+<script src="/site.js"></script>
+<script>
+
+const { $, esc, api, cover, score, meter, plural, tile, mountOrders } = MG;
+const id = new URLSearchParams(location.search).get('id') || '';
+
+const notFound = () => {
+  document.title = 'Title not found: Flicker';
+  $('#app').innerHTML = '<div class="empty"><h1>We could not find that title</h1><p class="mute">It may have been removed, or the link is wrong.</p><p><a class="btn" href="/browse.html">Browse all titles</a></p></div>';
+};
+
+async function load() {
+  if (!/^\d+$/.test(id)) return notFound();
+  const m = await api('/api/media/' + id);
+  if (m.error) return m.error === 'Not found' ? notFound() : ($('#app').innerHTML = `<p class="err">${esc(m.error)}</p>`);
+  document.title = m.title + ': Flicker';
+  const me = MG.state.me;
+  const mine = m.myReview;
+  const next = encodeURIComponent('/media.html?id=' + m.media_id);
+
+  $('#app').innerHTML = `
+    <a class="crumb" href="/browse.html">Back to browse</a>
+    <div class="detail t-${esc(m.media_type)}">
+      ${cover(m.title, m.media_type, 'big', MG.mediaImg(m.media_id))}
+      <div>
+        <h1>${esc(m.title)}</h1>
+        <p class="mute">${esc(m.media_type)}${m.release_date ? ', released ' + esc(m.release_date) : ''}${m.series_name ? `, part of <a href="/series.html?id=${m.series_id}">${esc(m.series_name)}</a>` : ''}</p>
+        <div class="facts">
+          ${score(m.avg_rating, true)}
+          <div>${meter(m.avg_rating)}<span class="mute">${m.review_count ? 'from ' + plural(m.review_count, 'review') : 'No reviews yet'}</span></div>
+        </div>
+        <p class="prose">${esc(m.synopsis)}</p>
+        ${m.genres.length ? `<ul class="chips">${m.genres.map(g => `<li><a class="chip" href="/browse.html?genre=${encodeURIComponent(g)}">${esc(g)}</a></li>`).join('')}</ul>` : ''}
+      </div>
+    </div>
+    <div id="orders"></div>
+    <h2>${mine ? 'Your review' : 'Rate this title'}</h2>
+    ${me ? `<form class="rv" id="rv">
+        <fieldset class="picker"><legend>Your rating, 1 to 10</legend>
+          <div>${[...Array(10)].map((_, i) => `<label><input type="radio" name="rating" value="${i + 1}" required${mine && mine.rating === i + 1 ? ' checked' : ''}><span>${i + 1}</span></label>`).join('')}</div>
+        </fieldset>
+        <label>Your review (optional)<br><textarea name="review_text" rows="4" maxlength="2000">${esc(mine ? mine.review_text : '')}</textarea></label>
+        <div class="actions">
+          <button type="submit">${mine ? 'Update review' : 'Post review'}</button>
+          ${mine ? '<button type="button" class="danger" id="del">Delete my review</button>' : ''}
+          <span class="err" id="err" role="alert"></span>
+        </div>
+      </form>` : `<p><a class="btn" href="/login.html?next=${next}">Log in to rate and review</a> <span class="mute">New here? <a href="/register.html">Create an account</a>.</span></p>`}
+    <h2>Reviews</h2>
+    ${m.reviews.map(r => `<div class="review">${score(r.rating)} <b>${esc(r.username)}</b> <span class="mute">${esc(r.review_date)}</span>${r.review_text ? '<p>' + esc(r.review_text) + '</p>' : ''}</div>`).join('') || '<p class="mute">No reviews yet. Be the first to share what you thought.</p>'}
+    ${m.related.length ? `<h2>More like this</h2><div class="tiles">${m.related.map(tile).join('')}</div>` : ''}`;
+
+  mountOrders($('#orders'), m.orders, m.media_id, 'How to experience ' + (m.series_name || 'this series'));
+
+  if (me) {
+    $('#rv').onsubmit = async e => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type=submit]');
+      btn.disabled = true;
+      const d = Object.fromEntries(new FormData(e.target));
+      const r = await api('/api/reviews', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...d, media_id: m.media_id }) });
+      if (r.error) { $('#err').textContent = r.error; btn.disabled = false; } else load();
+    };
+    const del = $('#del');
+    if (del) del.onclick = async () => {
+      if (!confirm('Delete your review of ' + m.title + '?')) return;
+      const r = await api('/api/reviews/' + m.media_id, { method: 'DELETE' });
+      if (r.error) $('#err').textContent = r.error; else load();
+    };
+  }
+}
+
+MG.ready.then(load);
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="/images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Sora:wght@600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,800;1,9..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=5">
+<title>Your profile: Flicker</title>
+</head>
+<body>
+<div id="site-header"></div>
+<main id="app" class="wrap"><p class="mute">Loading your profile...</p></main>
+<div id="site-footer"></div>
+<script src="/site.js"></script>
+<script>
+
+const { $, esc, api, score, plural } = MG;
+
+async function load() {
+  let res, d;
+  try { res = await fetch('/api/profile'); d = await res.json(); }
+  catch { $('#app').innerHTML = '<p class="err">Could not reach the server. Refresh the page to try again.</p>'; return; }
+  if (res.status === 401) { location.replace('/login.html?next=' + encodeURIComponent('/profile.html')); return; }
+  if (d.error) { $('#app').innerHTML = `<p class="err">${esc(d.error)}</p>`; return; }
+
+  $('#app').innerHTML = `
+    <div class="profile-head">
+      <div class="avatar" aria-hidden="true">${esc(d.username.charAt(0).toUpperCase())}</div>
+      <div>
+        <h1 style="margin:0">${esc(d.username)}</h1>
+        <p class="mute" style="margin:0">${esc(d.email)}, member since ${esc(d.join_date)}</p>
+      </div>
+    </div>
+    <div class="statbox">
+      <div><b>${d.review_count}</b><span class="mute">${d.review_count == 1 ? 'review' : 'reviews'}</span></div>
+      <div><b>${d.avg_rating ?? 'None'}</b><span class="mute">average rating you give</span></div>
+    </div>
+    <h2 style="margin-top:1.5rem">Your reviews</h2>
+    <div id="mine">${d.reviews.length ? d.reviews.map(r => `
+      <div class="row t-${esc(r.media_type)}">
+        ${score(r.rating)}
+        <span class="body"><a href="/media.html?id=${r.media_id}"><b>${esc(r.title)}</b></a><br>
+          <span class="mute">${esc(r.media_type)}, reviewed ${esc(r.review_date)}</span>
+          ${r.review_text ? '<br>' + esc(r.review_text) : ''}</span>
+        <span class="actions"><a href="/media.html?id=${r.media_id}">Edit</a>
+          <button type="button" class="danger" data-del="${r.media_id}" data-title="${esc(r.title)}">Delete</button></span>
+      </div>`).join('') : `<div class="panel"><p style="margin:0">You have not reviewed anything yet.</p>
+        <p style="margin:.4rem 0 0"><a href="/browse.html">Browse titles</a> and rate the ones you have seen or read.</p></div>`}</div>
+    <form method="POST" action="/logout" style="margin-top:2rem"><button type="submit" class="btn ghost">Log out</button></form>`;
+
+  $('#mine').onclick = async e => {
+    const b = e.target.closest('button[data-del]');
+    if (!b || !confirm('Delete your review of ' + b.dataset.title + '?')) return;
+    b.disabled = true;
+    const r = await api('/api/reviews/' + b.dataset.del, { method: 'DELETE' });
+    if (r.error) { alert(r.error); b.disabled = false; } else load();
+  };
+}
+
+MG.ready.then(load);
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="/images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Sora:wght@600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,800;1,9..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=5">
+<title>Create your account: Flicker</title>
+</head>
+<body>
+<div id="site-header"></div>
+<main id="app" class="wrap">
+  <section class="auth">
+    <h1>Create your account</h1>
+    <div id="msg"></div>
+    <form action="/register" method="POST">
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" required minlength="3" maxlength="30" pattern="[A-Za-z0-9_.\-]{3,30}" autocomplete="username" aria-describedby="uhelp">
+      <p class="mute hint" id="uhelp">3 to 30 characters: letters, numbers, dots, dashes and underscores.</p>
+      <label for="email">E-mail</label>
+      <input type="email" id="email" name="email" required autocomplete="email">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required minlength="8" maxlength="200" autocomplete="new-password" aria-describedby="phelp">
+      <p class="mute hint" id="phelp">At least 8 characters.</p>
+      <button type="submit">Create account</button>
+    </form>
+    <p class="alt">Already registered? <a href="/login.html">Log in</a></p>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="/site.js"></script>
+<script>
+
+const ERRORS = {
+  missing: 'Fill in your username, e-mail and password.',
+  username: 'Usernames are 3 to 30 characters: letters, numbers, dots, dashes and underscores.',
+  email: 'Enter a valid e-mail address, like name@example.com.',
+  password: 'Passwords need at least 8 characters.',
+  taken: 'That username or e-mail is already registered. Try a different one, or log in.',
+  server: 'Something went wrong on our end. Try again in a moment.'
+};
+const e = ERRORS[new URLSearchParams(location.search).get('error')];
+if (e) document.getElementById('msg').innerHTML = '<p class="alert error" role="alert">' + MG.esc(e) + '</p>';
+</script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="/images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Sora:wght@600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,800;1,9..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=5">
+<title>Road to Doomsday: Flicker</title>
+<style>
+.mcu-hero{background:linear-gradient(135deg,#3b1d5e,#7a1f2b 55%,#b3541e);color:#fff;border-radius:10px;padding:2rem 1.5rem;margin:1rem 0 2rem}
+.mcu-hero h1{color:#fff;margin:.2rem 0 .5rem;font-size:2.4rem}
+.mcu-hero p{color:rgba(255,255,255,.9);max-width:42rem}
+.mcu-hero .countdown{font:800 1.6rem Sora,system-ui,sans-serif;color:#ffd166;margin:.6rem 0}
+.mcu-hero .tag{display:inline-block;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:.2rem .8rem;font-size:.85rem}
+.mcu-progress{position:sticky;top:4.2rem;z-index:10;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem;margin-bottom:1.2rem}
+.mcu-progress .bar-meter{max-width:none;margin-top:.5rem}
+.mcu-list{list-style:none;padding:0;margin:0}
+.mcu-row{display:grid;grid-template-columns:2rem 5.5rem 1fr;gap:1rem;align-items:start;padding:1rem;border:1px solid var(--line);border-radius:8px;margin-bottom:.8rem;background:var(--panel)}
+.mcu-row input[type=checkbox]{width:1.4rem;height:1.4rem;margin-top:.4rem;accent-color:var(--amber);cursor:pointer}
+.mcu-row img{width:5.5rem;aspect-ratio:2/3;object-fit:cover;border-radius:4px;display:block}
+.mcu-row.done{opacity:.75}
+.mcu-row.done .mcu-title{text-decoration:line-through}
+.mcu-num{font:800 .9rem Sora,system-ui,sans-serif;color:var(--mute)}
+.mcu-title{font:700 1.15rem/1.3 Sora,system-ui,sans-serif}
+.mcu-why{margin:.35rem 0 0;color:var(--ink)}
+.mcu-plan{width:100%;border-collapse:collapse;margin:.5rem 0 1rem}
+.mcu-plan th,.mcu-plan td{padding:.45rem .6rem;border-bottom:1px solid var(--line);text-align:left}
+.mcu-plan th{color:var(--mute);font-size:.85rem}
+.fast-track{display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:1rem;margin:.5rem 0 1rem}
+.fast-track a{color:inherit;text-decoration:none}
+.fast-track img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px;display:block}
+.fast-track .t{font-weight:600;line-height:1.3;margin-top:.35rem;display:block}
+@media (max-width:560px){.mcu-row{grid-template-columns:1.6rem 4rem 1fr}.mcu-row img{width:4rem}}
+</style>
+</head>
+<body>
+<div id="site-header"></div>
+<main id="app" class="wrap">
+  <section class="mcu-hero">
+    <span class="tag">Flicker &middot; Marvel watch guide</span>
+    <h1>Road to Doomsday</h1>
+    <p class="countdown" id="countdown">Avengers: Doomsday is coming.</p>
+    <p><strong>Avengers: Doomsday</strong> opens in US theaters on <strong>Friday, December 18, 2026</strong> (premiere December 14), directed by the Russo brothers, with Robert Downey Jr. as Doctor Doom.</p>
+    <p>Marvel's own description: heroes from three distinct universes are set on a deadly collision course — the Avengers of Earth-616, the Fantastic Four of Earth-828, and the X-Men of Earth-10005. And this is only part one: <strong>Avengers: Secret Wars</strong> follows in 2027.</p>
+    <p class="mute" style="color:rgba(255,255,255,.75)">Fifteen titles below, in Disney+'s official countdown order. Tick them off as you watch.</p>
+  </section>
+
+  <div class="mcu-progress" role="status">
+    <strong id="progress-text">0 of 15 watched</strong>
+    <span class="mute" id="progress-note"></span>
+    <div class="bar-meter"><span id="progress-fill" style="width:0%"></span></div>
+    <p style="margin:.6rem 0 0"><button type="button" class="quiet" id="reset-btn">Reset checklist</button></p>
+  </div>
+
+  <h2>The 15 to watch</h2>
+  <p class="lede">Disney+'s official &ldquo;Countdown to Avengers: Doomsday&rdquo; list, in order. Check each one off as you go — your ticks are saved in this browser.</p>
+
+  <ol class="mcu-list" id="mcu-list">
+    <li><label class="mcu-row"><input type="checkbox" data-slug="x-men"><img src="/images/mcu/x-men.jpg" alt="X-Men poster" loading="lazy"><span><span class="mcu-num">1 &middot; Movie &middot; 2000</span><br><span class="mcu-title">X-Men</span><p class="mcu-why">The original Fox X-Men are back in Doomsday, with the original actors. This is where that team starts.</p></span></label></li>
+    <li><label class="mcu-row"><input type="checkbox" data-slug="x2"><img src="/images/mcu/x2.jpg" alt="X2 poster" loading="lazy"><span><span class="mcu-num">2 &middot; Movie &middot; 2003</span><br><span class="mcu-title">X2</span><p class="mcu-why">Same X-Men cast and world as the first film — the team Doomsday is bringing back.</p></span></label></li>
+    <li><label class="mcu-row"><input type="checkbox" data-slug="captain-america-first-avenger"><img src="/images/mcu/captain-america-first-avenger.jpg" alt="Captain America: The First Avenger poster" loading="lazy"><span><span class="mcu-num">3 &middot; Movie &middot; 2011</span><br><span class="mcu-title">Captain America: The First Avenger</span><p class="mcu-why">Steve Rogers' origin story — and Steve Rogers returns in Doomsday.</p></span></label></li>
+    <li><label class="mcu-row"><input type="checkbox" data-slug="avengers"><img src="/images/mcu/avengers.jpg" alt="The Avengers poster" loading="lazy"><span><span class="mcu-num">4 &middot; Movie &middot; 2012</span><br><span class="mcu-title">The Avengers</span><p class="mcu-why">The team assembles for the first time. The baseline for everything that follows.</p></span></label></li>
+    <li><label class="mcu-row"><input type="checkbox" data-slug="avengers-infinity-war"><img src="/images/mcu/avengers-infinity-war.jpg" alt="Avengers: Infinity War poster" loading="lazy"><span><span class="mcu-num">5 &middot; Movie &middot; 2018</span><br><span class="mcu-title">Avengers: Infinity War</span><p class="mcu-why">The last Avengers-level event. The emotional baseline Doomsday is building on.</p></span></label></li>
+    <li><label class="mcu-row"><input type="checkbox" data-slug="avengers-endgame"><img src="/images/mcu/avengers-endgame.jpg" alt="Avengers: Endgame poster" loading="lazy"><span><span class="mcu-num">6 &middot; Movie &middot; 2019</span><br><span class="mcu-title">Avengers: Endgame</span><p class="mcu-why">Where the Avengers were left: Steve's ending, Thor, and the team scattered. The starting point for the new era.</p></span></label></li>
+    <li><label class="mcu-row"><input type="checkbox" data-slug="loki"><img src="/images/mcu/loki.jpg" alt="Loki poster" loading="lazy"><span><span class="mcu-num">7 &middot; TV &middot; 2021&ndash;2023</span><br><span class="mcu-title">Loki, Seasons 1 &amp; 2</span><p class="mcu-why">The single most important homework. The TVA, branching timelines, and the setup for a multiversal war — this is the engine Doomsday runs on.</p></span></label></li>
+    <li><label class="mcu-row"><input type="checkbox" data-slug="shang-chi"><img src="/images/mcu/shang-chi.jpg" alt="Shang-Chi and the Legend of the Ten Rings poster" loading="lazy"><span><span class="mcu-num">8 &middot; Movie &middot; 2021</span><br><span class="mcu-title">Shang-Chi and the Legend of the Ten Rings</span><p class="mcu-why">Shang-Chi joins the Avengers side of the story.</p></span></label></li>
+    <li><label class="mcu-row"><input type="checkbox" data-slug="spider-man-no-way-home"><img src="/images/mcu/spider-man-no-way-home.jpg" alt="Spider-Man: No Way Home poster" loading="lazy"><span><span class="mcu-num">9 &middot; Movie &middot; 2021</span><br><span class="mcu-title">Spider-Man: No Way Home</span><p class="mcu-why">The multiverse rules in action — variants crossing over from other worlds.</p></span></label></li>
+    <li><label class="mcu-row"><input type="checkbox" data-slug="black-panther-wakanda-forever"><img src="/images/mcu/black-panther-wakanda-forever.jpg" alt="Black Panther: Wakanda Forever poster" loading="lazy"><span><span class="mcu-num">10 &middot; Movie &middot; 2022</span><br><span class="mcu-title">Black Panther: Wakanda Forever</span><p class="mcu-why">Shuri and Wakanda — who are in Doomsday — and where the new Black Panther stands.</p></span></label></li>
+    <li><label class="mcu-row"><input type="checkbox" data-slug="captain-america-brave-new-world"><img src="/images/mcu/captain-america-brave-new-world.jpg" alt="Captain America: Brave New World poster" loading="lazy"><span><span class="mcu-num">11 &middot; Movie &middot; 2025</span><br><span class="mcu-title">Captain America: Brave New World</span><p class="mcu-why">Sam Wilson's Captain America leads a new Avengers unit — the team Doomsday inherits.</p></span></label></li>
+    <li><label class="mcu-row"><input type="checkbox" data-slug="deadpool-and-wolverine"><img src="/images/mcu/deadpool-and-wolverine.jpg" alt="Deadpool &amp; Wolverine poster" loading="lazy"><span><span class="mcu-num">12 &middot; Movie &middot; 2024</span><br><span class="mcu-title">Deadpool &amp; Wolverine</span><p class="mcu-why">How the Fox multiverse bled into the MCU — the TVA, variants, and the walls between worlds coming down.</p></span></label></li>
+    <li><label class="mcu-row"><input type="checkbox" data-slug="doctor-strange-multiverse-of-madness"><img src="/images/mcu/doctor-strange-multiverse-of-madness.jpg" alt="Doctor Strange in the Multiverse of Madness poster" loading="lazy"><span><span class="mcu-num">13 &middot; Movie &middot; 2022</span><br><span class="mcu-title">Doctor Strange in the Multiverse of Madness</span><p class="mcu-why">The rules of incursions — universes colliding and destroying each other — which Doomsday is built on.</p></span></label></li>
+    <li><label class="mcu-row"><input type="checkbox" data-slug="thunderbolts"><img src="/images/mcu/thunderbolts.jpg" alt="Thunderbolts* poster" loading="lazy"><span><span class="mcu-num">14 &middot; Movie &middot; 2025</span><br><span class="mcu-title">Thunderbolts*</span><p class="mcu-why">The New Avengers lineup: Yelena, Bucky, Red Guardian, Ghost, US Agent, and Sentry.</p></span></label></li>
+    <li><label class="mcu-row"><input type="checkbox" data-slug="fantastic-four-first-steps"><img src="/images/mcu/fantastic-four-first-steps.jpg" alt="The Fantastic Four: First Steps poster" loading="lazy"><span><span class="mcu-num">15 &middot; Movie &middot; 2025</span><br><span class="mcu-title">The Fantastic Four: First Steps</span><p class="mcu-why">Reed Richards and the Four, from Earth-828 — the team most likely to clash with Doom first.</p></span></label></li>
+  </ol>
+
+  <h2>One a day: finish the day before release</h2>
+  <p class="lede">One title a day from December 3 gets you through all 15 by December 17, the day before Doomsday opens.</p>
+  <table class="mcu-plan">
+    <tr><th>Day</th><th>Watch</th></tr>
+    <tr><td>Thu, Dec 3</td><td>X-Men</td></tr>
+    <tr><td>Fri, Dec 4</td><td>X2</td></tr>
+    <tr><td>Sat, Dec 5</td><td>Captain America: The First Avenger</td></tr>
+    <tr><td>Sun, Dec 6</td><td>The Avengers</td></tr>
+    <tr><td>Mon, Dec 7</td><td>Avengers: Infinity War</td></tr>
+    <tr><td>Tue, Dec 8</td><td>Avengers: Endgame</td></tr>
+    <tr><td>Wed, Dec 9</td><td>Loki, Seasons 1 &amp; 2</td></tr>
+    <tr><td>Thu, Dec 10</td><td>Shang-Chi and the Legend of the Ten Rings</td></tr>
+    <tr><td>Fri, Dec 11</td><td>Spider-Man: No Way Home</td></tr>
+    <tr><td>Sat, Dec 12</td><td>Black Panther: Wakanda Forever</td></tr>
+    <tr><td>Sun, Dec 13</td><td>Captain America: Brave New World</td></tr>
+    <tr><td>Mon, Dec 14</td><td>Deadpool &amp; Wolverine</td></tr>
+    <tr><td>Tue, Dec 15</td><td>Doctor Strange in the Multiverse of Madness</td></tr>
+    <tr><td>Wed, Dec 16</td><td>Thunderbolts*</td></tr>
+    <tr><td>Thu, Dec 17</td><td>The Fantastic Four: First Steps</td></tr>
+  </table>
+  <p class="mute">One honest note: December 9 is the heavy day — Loki is two full seasons, so plan a long evening. If you'd rather split Loki across two days, start a day earlier or watch the last two titles as a double feature on December 17.</p>
+
+  <h2>Short on time? The fast track</h2>
+  <p class="lede">Six titles, one weekend. This is the short version — it skips a lot of context, but it covers the multiverse rules, the new Avengers, and the Fantastic Four.</p>
+  <div class="fast-track">
+    <a href="#mcu-list"><img src="/images/mcu/avengers-endgame.jpg" alt="Avengers: Endgame poster" loading="lazy"><span class="t">Avengers: Endgame (2019)</span></a>
+    <a href="#mcu-list"><img src="/images/mcu/loki.jpg" alt="Loki poster" loading="lazy"><span class="t">Loki, Season 1 (2021)</span></a>
+    <a href="#mcu-list"><img src="/images/mcu/doctor-strange-multiverse-of-madness.jpg" alt="Doctor Strange in the Multiverse of Madness poster" loading="lazy"><span class="t">Doctor Strange in the Multiverse of Madness (2022)</span></a>
+    <a href="#mcu-list"><img src="/images/mcu/deadpool-and-wolverine.jpg" alt="Deadpool &amp; Wolverine poster" loading="lazy"><span class="t">Deadpool &amp; Wolverine (2024)</span></a>
+    <a href="#mcu-list"><img src="/images/mcu/fantastic-four-first-steps.jpg" alt="The Fantastic Four: First Steps poster" loading="lazy"><span class="t">The Fantastic Four: First Steps (2025)</span></a>
+    <a href="#mcu-list"><img src="/images/mcu/thunderbolts.jpg" alt="Thunderbolts* poster" loading="lazy"><span class="t">Thunderbolts* (2025)</span></a>
+  </div>
+
+  <h2>What Doomsday actually is</h2>
+  <div class="prose">
+    <p><strong>Avengers: Doomsday</strong> opens December 18, 2026, directed by the Russo brothers. Robert Downey Jr. — Iron Man himself — plays the villain, Doctor Doom.</p>
+    <p>The story brings together three universes: the Avengers' Earth-616, the Fantastic Four's Earth-828, and the X-Men's Earth-10005. Marvel's official line is that heroes from those three distinct universes are set on a deadly collision course.</p>
+    <p>It doesn't end there. Doomsday is the first half of a two-part finale: <strong>Avengers: Secret Wars</strong> follows in 2027.</p>
+    <p class="mute">That's what's officially confirmed. Plenty of characters have been rumoured, but Marvel hasn't confirmed them — so this page sticks to the official list.</p>
+  </div>
+</main>
+<div id="site-footer"></div>
+<script src="/site.js"></script>
+<script>
+(function () {
+  var KEY = 'flicker-mcu-watched';
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('#mcu-list input[type=checkbox]'));
+  var total = boxes.length;
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || {}; }
+    catch (e) { return {}; }
+  }
+  function save(state) {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
+  }
+  function render() {
+    var state = load();
+    var done = 0;
+    boxes.forEach(function (b) {
+      var on = !!state[b.dataset.slug];
+      b.checked = on;
+      if (on) done++;
+      b.closest('.mcu-row').classList.toggle('done', on);
+    });
+    document.getElementById('progress-text').textContent = done + ' of ' + total + ' watched';
+    document.getElementById('progress-fill').style.width = (total ? Math.round(done / total * 100) : 0) + '%';
+    document.getElementById('progress-note').textContent =
+      done === total ? ' — you\'re ready for Doomsday.' : (done === 0 ? '' : ' — ' + (total - done) + ' to go.');
+  }
+  boxes.forEach(function (b) {
+    b.addEventListener('change', function () {
+      var state = load();
+      if (b.checked) state[b.dataset.slug] = true; else delete state[b.dataset.slug];
+      save(state);
+      render();
+    });
+  });
+  document.getElementById('reset-btn').addEventListener('click', function () {
+    save({});
+    render();
+  });
+  render();
+
+  var target = new Date(2026, 11, 18);
+  var now = new Date();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var days = Math.round((target - today) / 86400000);
+  var el = document.getElementById('countdown');
+  if (days > 1) el.textContent = days + ' days until Doomsday hits theaters.';
+  else if (days === 1) el.textContent = 'Doomsday hits theaters tomorrow.';
+  else if (days === 0) el.textContent = 'Avengers: Doomsday is in theaters today.';
+  else el.textContent = 'Avengers: Doomsday is in theaters now.';
+})();
+</script>
+</body>
+</html>
